@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #faf8f2;
+  --surface-kraft: #efe8d8;
+  --surface-white: #ffffff;
+  --forest: #274e13;
+  --leaf: #38761d;
+  --meadow: #6aa84f;
+  --sprout: #6dd540;
+  --honey: #e89d3c;
+  --ink: #1c1c1c;
+  --ink-muted: #52574d;
+  --border-warm: #dfd7c4;
+  --studio-black: #0a0b09;
+  --paypal-gold: #ffc439;
+  --paypal-gold-hover: #f4b41a;
+  --paypal-navy: #003087;
+  --paypal-blue: #0070ba;
+}
+
+@layer base {
+  html {
+    font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-paper);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-paper);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: 'Bevan', Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--leaf);
+    outline-offset: 2px;
+  }
+}
+
+.brush-banner {
+  background-color: var(--leaf);
+  color: #ffffff;
+  border-radius: 0.45rem;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+}
+
+.paypal-btn-replica {
+  background-color: var(--paypal-gold);
+  color: var(--paypal-navy);
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.paypal-btn-replica:hover:not(:disabled) {
+  background-color: var(--paypal-gold-hover);
+}
+
+.paypal-btn-replica:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
