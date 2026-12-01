@@ -7,9 +7,7 @@ import {
   confirmPendingOrder,
   fetchOrders,
   fetchProducts,
-  releaseExpiredReservations,
   reserveOrderForPayPalLink,
-  updateProductStock,
 } from '@/services/inventoryService'
 
 export const inventoryKeys = {
@@ -46,6 +44,7 @@ export function useRealtimeProducts() {
         { event: '*', schema: 'public', table: 'products' },
         () => {
           void queryClient.invalidateQueries({ queryKey: inventoryKeys.products })
+          void queryClient.invalidateQueries({ queryKey: inventoryKeys.orders })
         }
       )
       .subscribe()
@@ -92,28 +91,6 @@ export function useCancelOrder() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: cancelOrderAndRestoreStock,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: inventoryKeys.products })
-      void queryClient.invalidateQueries({ queryKey: inventoryKeys.orders })
-    },
-  })
-}
-
-export function useUpdateProductStock() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ productId, newStock }: { productId: string; newStock: number }) =>
-      updateProductStock(productId, newStock),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: inventoryKeys.products })
-    },
-  })
-}
-
-export function useReleaseExpiredReservations() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: releaseExpiredReservations,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.products })
       void queryClient.invalidateQueries({ queryKey: inventoryKeys.orders })

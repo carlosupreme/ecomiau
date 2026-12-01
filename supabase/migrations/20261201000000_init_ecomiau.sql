@@ -423,7 +423,7 @@ begin
 end;
 $$;
 
--- 7f. Actualizar stock manualmente desde el panel de inventario
+-- 7f. Actualizar stock manualmente (solo restringido a service_role / Dashboard de Supabase)
 create or replace function public.update_product_stock(
   p_product_id text,
   p_new_stock integer
@@ -455,4 +455,5 @@ grant execute on function public.reserve_order_stock(jsonb, text, text, integer)
 grant execute on function public.confirm_pending_order(uuid) to anon, authenticated;
 grant execute on function public.cancel_order_and_restore_stock(uuid) to anon, authenticated;
 grant execute on function public.release_expired_reservations() to anon, authenticated;
-grant execute on function public.update_product_stock(text, integer) to anon, authenticated;
+revoke all on function public.update_product_stock(text, integer) from public, anon, authenticated;
+grant execute on function public.update_product_stock(text, integer) to service_role;

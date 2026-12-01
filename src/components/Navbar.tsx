@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { to: '/quienes-somos', label: '¿Quiénes somos?' },
   { to: '/quienes-somos/nuestro-equipo', label: 'Nuestro equipo' },
   { to: '/tienda', label: 'Tienda' },
-  { to: '/inventario', label: 'Stock y pedidos' },
+  { to: '/inventario', label: 'Stock en vivo' },
 ] as const
 
 export function Navbar() {

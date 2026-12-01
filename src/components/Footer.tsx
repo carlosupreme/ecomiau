@@ -46,7 +46,7 @@ export function Footer() {
             </li>
             <li>
               <Link to="/inventario" className="hover:text-[#ffd966]">
-                Control de stock y pedidos
+                Stock en vivo
               </Link>
             </li>
           </ul>
