@@ -5,6 +5,7 @@ import { PayPalCheckoutBlock } from '@/components/PayPalCheckoutBlock'
 import { useCart } from '@/context/CartContext'
 import { useProducts } from '@/hooks/useInventory'
 import { assetUrl } from '@/lib/assets'
+import { formatMxn } from '@/lib/format'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import type { Product } from '@/types/shop'
 
@@ -14,22 +15,26 @@ function ProductPurchaseCard({ product }: { product: Product }) {
 
   const safeQty = Math.min(Math.max(qty, 1), Math.max(product.stock, 1))
   const isOutOfStock = product.stock <= 0
+  const maxRef = product.weight_kg <= 3 ? 50 : 30
+  const stockPercent = Math.min(100, Math.round((product.stock / maxRef) * 100))
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-warm)] bg-white lg:grid lg:grid-cols-12">
+    <article className="flex flex-col overflow-hidden rounded-3xl border-2 border-[var(--border-dark)] bg-[var(--surface-dark)] lg:grid lg:grid-cols-12">
       {/* Studio product image */}
-      <div className="relative flex items-center justify-center bg-[var(--studio-black)] lg:col-span-5">
+      <div className="relative flex items-center justify-center bg-black lg:col-span-5">
         <img
           src={assetUrl(product.image_path)}
           alt={product.name}
-          className="h-80 w-full object-cover lg:h-full"
+          width={921}
+          height={1152}
+          className="h-88 w-full object-cover lg:h-full"
         />
         <span
-          className={`absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${
+          className={`absolute top-4 left-4 rounded-full px-3.5 py-1.5 text-xs font-extrabold tabular-nums shadow-md ${
             product.stock > 10
-              ? 'bg-[#274e13] text-white'
+              ? 'bg-[var(--green-leaf)] text-white'
               : product.stock > 0
-                ? 'bg-[#ffd966] text-[#1c1c1c]'
+                ? 'bg-[var(--yellow-sun)] text-[var(--ink-dark)]'
                 : 'bg-red-700 text-white'
           }`}
         >
@@ -40,21 +45,44 @@ function ProductPurchaseCard({ product }: { product: Product }) {
       {/* Product info & checkout */}
       <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
         <div>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-2xl text-[var(--forest)] sm:text-3xl">{product.name}</h2>
-            <p className="text-2xl font-bold text-[var(--forest)] sm:text-3xl">
-              ${product.price_mxn.toFixed(2)}{' '}
-              <span className="text-sm font-medium text-[var(--ink-muted)]">MXN</span>
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-3xl text-white sm:text-4xl">{product.name}</h2>
+            <span className="rounded-2xl bg-[var(--yellow-sun)] px-4 py-1.5 text-2xl font-extrabold tabular-nums text-[var(--ink-dark)]">
+              {formatMxn(product.price_mxn)}
+            </span>
           </div>
 
-          <p className="mt-1.5 text-sm font-medium text-[var(--leaf)]">{product.subtitle}</p>
+          <p className="mt-2 text-sm font-semibold text-[var(--green-bright)]">
+            {product.subtitle}
+          </p>
 
-          <ul className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {/* Visual Stock Gauge */}
+          <div className="mt-4 space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-[var(--ink-muted)]">Disponibilidad en tiempo real</span>
+              <span className="font-bold tabular-nums text-[var(--yellow-sun)]">
+                {product.stock} {product.stock === 1 ? 'bolsa' : 'bolsas'}
+              </span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-black)]">
+              <div
+                className={`h-full rounded-full transition-[width] duration-300 ${
+                  product.stock > 10
+                    ? 'bg-[var(--green-bright)]'
+                    : product.stock > 0
+                      ? 'bg-[var(--yellow-sun)]'
+                      : 'bg-red-600'
+                }`}
+                style={{ width: `${stockPercent}%` }}
+              />
+            </div>
+          </div>
+
+          <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {product.features.map((feat) => (
-              <li key={feat} className="flex items-center gap-2 text-sm text-[var(--ink)]">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--meadow)]/20 text-[var(--forest)]">
-                  <Check className="h-3.5 w-3.5" />
+              <li key={feat} className="flex items-center gap-2 text-sm text-[var(--ink-light)]">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--green-deep)] text-[var(--yellow-sun)]">
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
                 <span>{feat}</span>
               </li>
@@ -62,28 +90,30 @@ function ProductPurchaseCard({ product }: { product: Product }) {
           </ul>
         </div>
 
-        <div className="mt-7 space-y-4 border-t border-[var(--border-warm)] pt-5">
+        <div className="mt-7 space-y-4 border-t border-[var(--border-dark)] pt-5">
           {/* Quantity + Add to cart */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center rounded-full border border-[var(--border-warm)] bg-[var(--bg-paper)]">
+            <div className="inline-flex items-center rounded-full border border-[var(--border-green)] bg-[var(--bg-black)]">
               <button
                 type="button"
                 disabled={isOutOfStock || safeQty <= 1}
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                aria-label="Disminuir cantidad"
-                className="p-2.5 text-[var(--ink)] hover:text-[var(--forest)] disabled:opacity-40"
+                aria-label={`Disminuir cantidad de ${product.name}`}
+                className="p-3 text-white transition-colors hover:text-[var(--yellow-sun)] disabled:opacity-35"
               >
-                <Minus className="h-4 w-4" />
+                <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="min-w-10 text-center text-sm font-bold">{safeQty}</span>
+              <span className="min-w-10 text-center text-sm font-extrabold tabular-nums text-[var(--yellow-sun)]">
+                {safeQty}
+              </span>
               <button
                 type="button"
                 disabled={isOutOfStock || safeQty >= product.stock}
                 onClick={() => setQty((q) => Math.min(product.stock, q + 1))}
-                aria-label="Aumentar cantidad"
-                className="p-2.5 text-[var(--ink)] hover:text-[var(--forest)] disabled:opacity-40"
+                aria-label={`Aumentar cantidad de ${product.name}`}
+                className="p-3 text-white transition-colors hover:text-[var(--yellow-sun)] disabled:opacity-35"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -94,14 +124,13 @@ function ProductPurchaseCard({ product }: { product: Product }) {
                 addItem(product.id, safeQty, product.stock)
                 openCart()
               }}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--forest)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--leaf)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--green-leaf)] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[var(--green-bright)] disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <ShoppingBag className="h-4 w-4" />
+              <ShoppingBag className="h-4 w-4 text-[var(--yellow-sun)]" aria-hidden="true" />
               <span>{isOutOfStock ? 'Sin stock por ahora' : 'Agregar al carrito'}</span>
             </button>
           </div>
 
-          {/* Direct PayPal button (SDK or replicated NCP link with automatic stock reservation) */}
           {!isOutOfStock && (
             <PayPalCheckoutBlock
               items={[{ product, quantity: safeQty }]}
@@ -118,44 +147,52 @@ export function ShopPage() {
   const { data: products = [], isLoading, isError, error, refetch, isFetching } = useProducts()
 
   return (
-    <div>
-      {/* Shop Header */}
-      <section className="border-b border-[var(--border-warm)] bg-[#fbf8f0]">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-12">
+    <div className="bg-[var(--bg-black)]">
+      {/* Shop Header — Verde Bosque + Amarillito */}
+      <section className="border-b-4 border-[var(--yellow-sun)] bg-[var(--green-deep)] text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-12">
           <div className="space-y-4 md:col-span-6">
-            <h1 className="text-3xl text-[var(--forest)] sm:text-5xl">Tienda ECOMIAU</h1>
-            <blockquote className="border-l-4 border-[var(--leaf)] pl-4 text-base leading-relaxed text-[var(--ink)] italic">
+            <span className="brush-yellow inline-block px-3.5 py-1 text-xs font-extrabold">
+              Tienda oficial
+            </span>
+            <h1 className="text-4xl text-white sm:text-5xl">
+              Tienda <span translate="no">ECOMIAU</span>
+            </h1>
+            <blockquote className="border-l-4 border-[var(--yellow-sun)] pl-4 text-base leading-relaxed text-[var(--yellow-soft)] italic">
               “¡Consiéntelo sin culpa! Nuestra arena eco es tan suave que hasta a su caja de cartón
               favorita le dará celos. ¡Pruébala!”
             </blockquote>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold ${
                   isSupabaseConfigured
-                    ? 'bg-[var(--meadow)]/20 text-[var(--forest)]'
-                    : 'bg-amber-100 text-amber-900'
+                    ? 'bg-[var(--bg-black)] text-[var(--yellow-sun)]'
+                    : 'bg-[var(--yellow-sun)] text-[var(--ink-dark)]'
                 }`}
               >
-                <Database className="h-3.5 w-3.5" />
+                <Database className="h-3.5 w-3.5" aria-hidden="true" />
                 {isSupabaseConfigured
                   ? 'Stock en vivo conectado a Supabase'
-                  : 'Modo demo local (agrega tus claves de Supabase en .env)'}
+                  : 'Modo demo local (agrega tus claves en .env)'}
               </span>
               <Link
                 to="/inventario"
-                className="font-semibold text-[var(--forest)] underline underline-offset-2 hover:text-[var(--leaf)]"
+                className="font-bold text-[var(--yellow-sun)] underline underline-offset-4 hover:text-white"
               >
-                Ver pedidos y stock
+                Ver stock en vivo
               </Link>
             </div>
           </div>
 
           <div className="md:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-[var(--border-warm)] bg-white">
+            <div className="overflow-hidden rounded-3xl border-4 border-[var(--ink-dark)] bg-[#faf8f2]">
               <img
                 src={assetUrl('images/hero-shop.jpg')}
                 alt="Gato comprando arena ecológica ECOMIAU en línea"
+                width={1376}
+                height={768}
+                fetchPriority="high"
                 className="w-full object-cover"
               />
             </div>
@@ -170,20 +207,28 @@ export function ShopPage() {
             {[0, 1].map((i) => (
               <div
                 key={i}
-                className="h-80 animate-pulse rounded-2xl border border-[var(--border-warm)] bg-[var(--surface-kraft)]/60"
+                className="h-96 animate-pulse rounded-3xl border border-[var(--border-dark)] bg-[var(--surface-dark)]"
               />
             ))}
           </div>
         ) : isError ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-900">
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-500/40 bg-red-950/60 p-6 text-sm text-red-100"
+          >
             <p className="font-semibold">No se pudo cargar el catálogo.</p>
-            <p className="mt-1 text-xs">{error instanceof Error ? error.message : 'Error de red'}</p>
+            <p className="mt-1 text-xs text-red-200">
+              {error instanceof Error ? error.message : 'Error de red'}
+            </p>
             <button
               type="button"
               onClick={() => void refetch()}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-800 px-4 py-2 text-xs font-semibold text-white"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--yellow-sun)] px-5 py-2 text-xs font-extrabold text-[var(--ink-dark)]"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
               Reintentar
             </button>
           </div>

@@ -1,13 +1,24 @@
+import { useEffect } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { PayPalCheckoutBlock, type CheckoutLineItem } from '@/components/PayPalCheckoutBlock'
 import { useCart } from '@/context/CartContext'
 import { useProducts } from '@/hooks/useInventory'
 import { assetUrl } from '@/lib/assets'
+import { formatMxn } from '@/lib/format'
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, setItemQuantity, removeItem, clearCart } = useCart()
   const { data: products = [] } = useProducts()
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCart()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, closeCart])
 
   if (!isOpen) return null
 
@@ -24,46 +35,50 @@ export function CartDrawer() {
   )
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px]">
-      <div
-        className="absolute inset-0"
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-[3px]">
+      <button
+        type="button"
+        aria-label="Cerrar fondo del carrito"
         onClick={closeCart}
-        aria-hidden="true"
+        className="absolute inset-0 h-full w-full cursor-default"
       />
       <aside
         role="dialog"
+        aria-modal="true"
         aria-label="Carrito de compras"
-        className="relative z-10 flex h-full w-full max-w-md flex-col bg-[var(--bg-paper)] shadow-2xl"
+        className="relative z-10 flex h-full w-full max-w-md flex-col overscroll-contain border-l border-[var(--border-dark)] bg-[var(--bg-black)] text-[var(--ink-light)] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-[var(--border-warm)] px-5 py-4">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5 text-[var(--forest)]" />
-            <h2 className="text-lg text-[var(--forest)]">Tu carrito</h2>
+        <div className="flex items-center justify-between border-b border-[var(--border-dark)] bg-[var(--green-deep)] px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <ShoppingBag className="h-5 w-5 text-[var(--yellow-sun)]" aria-hidden="true" />
+            <h2 className="text-lg text-white">Tu carrito</h2>
           </div>
           <button
             type="button"
             onClick={closeCart}
             aria-label="Cerrar carrito"
-            className="rounded-full p-1.5 text-[var(--ink-muted)] hover:bg-[var(--surface-kraft)]"
+            className="rounded-full p-1.5 text-[var(--yellow-soft)] transition-colors hover:bg-black/30 hover:text-[var(--yellow-sun)]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
           {resolvedItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-              <ShoppingBag className="h-10 w-10 text-[var(--ink-muted)]/50" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--surface-dark)] text-[var(--yellow-sun)]">
+                <ShoppingBag className="h-8 w-8" aria-hidden="true" />
+              </div>
               <div className="space-y-1">
-                <p className="font-semibold text-[var(--ink)]">Tu carrito está vacío</p>
+                <p className="font-semibold text-white">Tu carrito está vacío</p>
                 <p className="text-sm text-[var(--ink-muted)]">
-                  Agrega nuestras presentaciones biodegradables de 3 Kg o 10 Kg.
+                  Agrega nuestras presentaciones biodegradables de 3&nbsp;Kg o 10&nbsp;Kg.
                 </p>
               </div>
               <Link
                 to="/tienda"
                 onClick={closeCart}
-                className="rounded-full bg-[var(--forest)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--leaf)]"
+                className="rounded-full bg-[var(--yellow-sun)] px-6 py-2.5 text-sm font-bold text-[var(--ink-dark)] transition-colors hover:bg-[var(--yellow-sun-hover)]"
               >
                 Ir a la tienda
               </Link>
@@ -73,56 +88,58 @@ export function CartDrawer() {
               {resolvedItems.map(({ product, quantity }) => (
                 <li
                   key={product.id}
-                  className="flex gap-3 rounded-xl border border-[var(--border-warm)] bg-white p-3"
+                  className="flex gap-3 rounded-xl border border-[var(--border-dark)] bg-[var(--surface-dark)] p-3"
                 >
                   <img
                     src={assetUrl(product.image_path)}
                     alt={product.name}
-                    className="h-20 w-16 shrink-0 rounded-lg bg-[var(--studio-black)] object-cover"
+                    width={64}
+                    height={80}
+                    className="h-20 w-16 shrink-0 rounded-lg bg-black object-cover"
                   />
                   <div className="flex min-w-0 flex-1 flex-col justify-between">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-[var(--ink)]">{product.name}</p>
-                        <p className="text-xs text-[var(--ink-muted)]">
-                          ${product.price_mxn.toFixed(2)} MXN · Stock: {product.stock}
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-white">{product.name}</p>
+                        <p className="text-xs tabular-nums text-[var(--ink-muted)]">
+                          {formatMxn(product.price_mxn)} · Stock: {product.stock}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => removeItem(product.id)}
                         aria-label={`Quitar ${product.name}`}
-                        className="rounded-md p-1 text-[var(--ink-muted)] hover:bg-red-50 hover:text-red-700"
+                        className="rounded-md p-1 text-[var(--ink-muted)] transition-colors hover:bg-red-950 hover:text-red-300"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
 
                     <div className="mt-2 flex items-center justify-between">
-                      <div className="inline-flex items-center rounded-full border border-[var(--border-warm)] bg-[var(--bg-paper)]">
+                      <div className="inline-flex items-center rounded-full border border-[var(--border-dark)] bg-[var(--bg-black)]">
                         <button
                           type="button"
                           onClick={() => setItemQuantity(product.id, quantity - 1, product.stock)}
-                          aria-label="Restar unidad"
-                          className="p-1.5 text-[var(--ink)] hover:text-[var(--forest)]"
+                          aria-label={`Restar unidad de ${product.name}`}
+                          className="p-1.5 text-[var(--ink-light)] transition-colors hover:text-[var(--yellow-sun)]"
                         >
-                          <Minus className="h-3.5 w-3.5" />
+                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
-                        <span className="min-w-7 text-center text-xs font-semibold">
+                        <span className="min-w-7 text-center text-xs font-bold tabular-nums text-white">
                           {quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => setItemQuantity(product.id, quantity + 1, product.stock)}
                           disabled={quantity >= product.stock}
-                          aria-label="Sumar unidad"
-                          className="p-1.5 text-[var(--ink)] hover:text-[var(--forest)] disabled:opacity-40"
+                          aria-label={`Sumar unidad de ${product.name}`}
+                          className="p-1.5 text-[var(--ink-light)] transition-colors hover:text-[var(--yellow-sun)] disabled:opacity-35"
                         >
-                          <Plus className="h-3.5 w-3.5" />
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
-                      <span className="text-sm font-bold text-[var(--forest)]">
-                        ${(product.price_mxn * quantity).toFixed(2)} MXN
+                      <span className="text-sm font-bold tabular-nums text-[var(--yellow-sun)]">
+                        {formatMxn(product.price_mxn * quantity)}
                       </span>
                     </div>
                   </div>
@@ -133,11 +150,11 @@ export function CartDrawer() {
         </div>
 
         {resolvedItems.length > 0 && (
-          <div className="border-t border-[var(--border-warm)] bg-white px-5 py-4">
+          <div className="border-t border-[var(--border-dark)] bg-[var(--surface-dark)] px-5 py-4">
             <div className="mb-3 flex items-baseline justify-between">
               <span className="text-sm font-medium text-[var(--ink-muted)]">Total estimado</span>
-              <span className="text-xl font-bold text-[var(--forest)]">
-                ${subtotal.toFixed(2)} MXN
+              <span className="text-xl font-extrabold tabular-nums text-[var(--yellow-sun)]">
+                {formatMxn(subtotal)}
               </span>
             </div>
 

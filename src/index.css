@@ -1,38 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --bg-paper: #faf8f2;
-  --surface-kraft: #efe8d8;
-  --surface-white: #ffffff;
-  --forest: #274e13;
-  --leaf: #38761d;
-  --meadow: #6aa84f;
-  --sprout: #6dd540;
-  --honey: #e89d3c;
-  --ink: #1c1c1c;
-  --ink-muted: #52574d;
-  --border-warm: #dfd7c4;
-  --studio-black: #0a0b09;
+  color-scheme: dark;
+  --bg-black: #0b0e0a;
+  --surface-dark: #141a12;
+  --surface-dark-2: #1b2418;
+  --green-deep: #1e4615;
+  --green-leaf: #2e6f1e;
+  --green-bright: #499e2d;
+  --yellow-sun: #ffd966;
+  --yellow-sun-hover: #f4c63d;
+  --yellow-soft: #fff4c7;
+  --ink-light: #f6f8f3;
+  --ink-muted: #b8c4b2;
+  --ink-dark: #10150e;
+  --border-dark: #2a3726;
+  --border-green: #38662c;
   --paypal-gold: #ffc439;
   --paypal-gold-hover: #f4b41a;
   --paypal-navy: #003087;
-  --paypal-blue: #0070ba;
 }
 
 @layer base {
   html {
     font-family: 'Lexend', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-paper);
-    color: var(--ink);
+    background-color: var(--bg-black);
+    color: var(--ink-light);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: rgba(255, 217, 102, 0.25);
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--bg-paper);
-    color: var(--ink);
+    background-color: var(--bg-black);
+    color: var(--ink-light);
+    overflow-x: hidden;
   }
 
   h1,
@@ -40,30 +50,48 @@
   .font-display {
     font-family: 'Bevan', Georgia, serif;
     letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  h1,
+  h2,
+  h3,
+  [id] {
+    scroll-margin-top: 5.5rem;
   }
 
   button,
   a {
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   :focus-visible {
-    outline: 3px solid var(--leaf);
+    outline: 3px solid var(--yellow-sun);
     outline-offset: 2px;
   }
 }
 
-.brush-banner {
-  background-color: var(--leaf);
+.brush-yellow {
+  background-color: var(--yellow-sun);
+  color: var(--ink-dark);
+  border-radius: 0.5rem;
+  box-shadow: 0 3px 0 rgba(11, 14, 10, 0.25);
+}
+
+.brush-green {
+  background-color: var(--green-leaf);
   color: #ffffff;
-  border-radius: 0.45rem;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
+  border-radius: 0.5rem;
+  box-shadow: 0 3px 0 rgba(11, 14, 10, 0.3);
 }
 
 .paypal-btn-replica {
   background-color: var(--paypal-gold);
   color: var(--paypal-navy);
-  transition: background-color 150ms ease, transform 120ms ease;
+  transition-property: background-color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
 }
 
 .paypal-btn-replica:hover:not(:disabled) {
@@ -72,6 +100,31 @@
 
 .paypal-btn-replica:active:not(:disabled) {
   transform: scale(0.99);
+}
+
+@keyframes subtleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.hero-reveal {
+  animation: heroEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

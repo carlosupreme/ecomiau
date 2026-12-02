@@ -19,9 +19,9 @@ function RootLayout() {
   useRealtimeProducts()
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-paper)] text-[var(--ink)]">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-black)] text-[var(--ink-light)]">
       <Navbar />
-      <main className="flex-1">
+      <main id="contenido-principal" className="flex-1">
         <Outlet />
       </main>
       <Footer />
