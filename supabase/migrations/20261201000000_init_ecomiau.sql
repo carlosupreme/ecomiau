@@ -159,6 +159,7 @@ as $$
 declare
   v_item jsonb;
   v_product record;
+  v_existing record;
   v_qty integer;
   v_total numeric(10,2) := 0;
   v_order_id uuid;
@@ -171,19 +172,21 @@ begin
   -- Idempotencia: si este PayPal order ID ya fue procesado, devolver la orden existente
   if p_paypal_order_id is not null then
     select id, order_code, total_mxn
-    into v_order_id, v_order_code, v_total
+    into v_existing
     from public.orders
     where paypal_order_id = p_paypal_order_id;
 
-    if v_order_id is not null then
+    if found then
       return jsonb_build_object(
-        'id', v_order_id,
-        'order_code', v_order_code,
+        'id', v_existing.id,
+        'order_code', v_existing.order_code,
         'status', 'paid',
-        'total_mxn', v_total
+        'total_mxn', v_existing.total_mxn
       );
     end if;
   end if;
+
+  v_total := 0;
 
   -- Validar y bloquear filas de stock
   for v_item in select * from jsonb_array_elements(p_items)

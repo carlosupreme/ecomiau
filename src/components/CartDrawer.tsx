@@ -1,15 +1,17 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
+import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { PayPalCheckoutBlock, type CheckoutLineItem } from '@/components/PayPalCheckoutBlock'
 import { useCart } from '@/context/CartContext'
 import { useProducts } from '@/hooks/useInventory'
 import { assetUrl } from '@/lib/assets'
 import { formatMxn } from '@/lib/format'
+import type { OrderActionResult } from '@/services/inventoryService'
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, setItemQuantity, removeItem, clearCart } = useCart()
   const { data: products = [] } = useProducts()
+  const [completedOrder, setCompletedOrder] = useState<OrderActionResult | null>(null)
 
   useEffect(() => {
     if (!isOpen) return
@@ -34,12 +36,17 @@ export function CartDrawer() {
     0
   )
 
+  function handleClose() {
+    setCompletedOrder(null)
+    closeCart()
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-[3px]">
       <button
         type="button"
         aria-label="Cerrar fondo del carrito"
-        onClick={closeCart}
+        onClick={handleClose}
         className="absolute inset-0 h-full w-full cursor-default"
       />
       <aside
@@ -55,7 +62,7 @@ export function CartDrawer() {
           </div>
           <button
             type="button"
-            onClick={closeCart}
+            onClick={handleClose}
             aria-label="Cerrar carrito"
             className="rounded-full p-1.5 text-[var(--yellow-soft)] transition-colors hover:bg-black/30 hover:text-[var(--yellow-sun)]"
           >
@@ -64,7 +71,53 @@ export function CartDrawer() {
         </div>
 
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
-          {resolvedItems.length === 0 ? (
+          {completedOrder && resolvedItems.length === 0 ? (
+            <div
+              aria-live="polite"
+              className="flex h-full flex-col items-center justify-center gap-5 text-center"
+            >
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--green-deep)] text-[var(--yellow-sun)]">
+                <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="font-display text-2xl text-white">¡Compra confirmada!</h3>
+                <p className="text-sm text-[var(--ink-muted)]">
+                  Tu pago con PayPal fue procesado y el stock se descontó automáticamente en
+                  Supabase.
+                </p>
+              </div>
+              <div className="w-full rounded-2xl border border-[var(--green-bright)] bg-[var(--surface-dark)] p-4 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-[var(--ink-muted)]">Folio</span>
+                  <strong translate="no" className="font-mono text-[var(--yellow-sun)]">
+                    {completedOrder.order_code}
+                  </strong>
+                </div>
+                <div className="mt-2 flex items-center justify-between border-t border-[var(--border-dark)] pt-2">
+                  <span className="text-[var(--ink-muted)]">Total pagado</span>
+                  <strong className="tabular-nums text-white">
+                    {formatMxn(completedOrder.total_mxn)}
+                  </strong>
+                </div>
+              </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link
+                  to="/inventario"
+                  onClick={handleClose}
+                  className="rounded-full bg-[var(--yellow-sun)] px-5 py-2.5 text-sm font-extrabold text-[var(--ink-dark)] transition-colors hover:bg-[var(--yellow-sun-hover)]"
+                >
+                  Ver stock en vivo
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="rounded-full border border-[var(--border-dark)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[var(--yellow-sun)]"
+                >
+                  Seguir comprando
+                </button>
+              </div>
+            </div>
+          ) : resolvedItems.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--surface-dark)] text-[var(--yellow-sun)]">
                 <ShoppingBag className="h-8 w-8" aria-hidden="true" />
@@ -77,7 +130,7 @@ export function CartDrawer() {
               </div>
               <Link
                 to="/tienda"
-                onClick={closeCart}
+                onClick={handleClose}
                 className="rounded-full bg-[var(--yellow-sun)] px-6 py-2.5 text-sm font-bold text-[var(--ink-dark)] transition-colors hover:bg-[var(--yellow-sun-hover)]"
               >
                 Ir a la tienda
@@ -161,7 +214,10 @@ export function CartDrawer() {
             <PayPalCheckoutBlock
               items={resolvedItems}
               compact
-              onCompleted={() => clearCart()}
+              onCompleted={(order) => {
+                setCompletedOrder(order)
+                clearCart()
+              }}
             />
           </div>
         )}
